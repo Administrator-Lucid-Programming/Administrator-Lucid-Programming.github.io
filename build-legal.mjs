@@ -1,16 +1,14 @@
-// Renders PRIVACY.md and TERMS.md from the extension repo into styled pages.
-//
-// The markdown files are the single source of truth and live with the code, so
-// these pages are generated rather than hand-written - a privacy notice that
-// drifts from the one shipped in the extension is worse than no page at all.
-// Re-run after editing either markdown file:
-//
-//   node build-legal.mjs [path-to-extension-dir]
+// Renders the website policy sources in legal/ into styled pages.
+// Keep website licensing terms in this repository so publishing is reproducible.
+// Run after editing a policy: node build-legal.mjs
+// An optional source directory can be supplied for an explicit policy import.
 
 import { readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const src = process.argv[2] ?? 'C:/Source/Lucid/Extensions/VSCode';
+const root = dirname(fileURLToPath(import.meta.url));
+const src = process.argv[2] ?? join(root, 'legal');
 
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -137,6 +135,6 @@ for (const [file, out, title] of [
     ['LICENSE-TRANSFERS.md', 'license-transfers.html', 'Activation transfer and deactivation policy'],
 ]) {
     const md = readFileSync(join(src, file), 'utf8');
-    writeFileSync(out, shell(title, render(md)), 'utf8');
+    writeFileSync(join(root, out), shell(title, render(md)), 'utf8');
     console.log(`${file} -> ${out} (${md.split(/\r?\n/).length} md lines)`);
 }
